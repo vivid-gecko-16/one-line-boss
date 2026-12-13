@@ -11,9 +11,17 @@ LINE = "You promoted your nephew for my project, then asked me to train him—sh
 
 
 def main() -> None:
+    # The bounty takes 1-200 characters on a single line; fail loudly
+    # rather than writing an entry the grader would reject.
+    assert 1 <= len(LINE) <= 200, len(LINE)
+    assert "\n" not in LINE
     output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-    (output_dir / "entry.txt").write_text(LINE, encoding="utf-8")
+    # Write via a temp file then rename, so a grader never reads a
+    # half-written entry if it polls the output directory.
+    tmp = output_dir / "entry.txt.tmp"
+    tmp.write_text(LINE, encoding="utf-8")
+    tmp.replace(output_dir / "entry.txt")
 
 
 if __name__ == "__main__":
